@@ -19,7 +19,7 @@ Reproducibility repository for:
 | **Naibbe Official 72/28** | `cv_strict` | +5.4 | +78.2 | **14.55×** | +4.98% |
 | **5 Natural Languages** *(Latin, IT, DE, EN, VI)* | `midpoint` | +28.1 .. +156.4 | +72.8 .. +277.1 | **1.32× – 4.39×** | +4.67% .. +19.64% |
 
-![Phase Space and Inversion Ratio](bct_final_9corpora_phase_space.png.jpeg (2).png)
+![Phase Space and Inversion Ratio](bct_final_9corpora_phase_space.png.jpeg(2).png)
 
 
 ## Quick Start
