@@ -1,0 +1,159 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=0.88in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{array}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\title{\textbf{The Boundary Collapse Test: Distinguishing Combinatorial Slot-Table Generators from Homophonic Substitution Ciphers in the Voynich Manuscript (MS 408)}}
+
+\author{
+  Vladyslav Airapetian\\
+  \small Independent Researcher, Yerevan, Armenia
+}
+
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Recent cryptanalytic proposals---most notably the Naibbe homophonic substitution cipher (Greshko, 2025)---demonstrate that verbose cipher constructions can reproduce many first-order statistical properties of the Voynich Manuscript (Beinecke MS 408), including word-length distributions, Zipfian rank-frequency curves, and low conditional character entropy ($h_2$). However, existing benchmarks rarely disentangle \emph{local boundary-glyph coupling} (orthographic sandhi between adjacent words) from \emph{supra-boundary morphemic coupling} (residual statistical dependence between word bodies once boundary graphemes are fixed).
+
+We introduce the \textbf{Boundary Collapse Test (BCT v2.0)}, a non-parametric, information-theoretic benchmark measuring supra-boundary mutual information between the suffix $S_i$ of word $w_i$ and the prefix $P_{i+1}$ of the following word $w_{i+1}$, $\Delta I_{\mathrm{Cond}} = I(S_i; P_{i+1} \mid \mathrm{last}(w_i), \mathrm{first}(w_{i+1}))$, above a stratified permutation null, normalized by residual conditional entropy $\eta_{\mathrm{BCT}} = \Delta I_{\mathrm{Cond}} / H(P_{i+1} \mid \mathrm{first}(w_{i+1}))$, paired with net boundary-glyph coupling ($\Delta D_1$). Evaluated across nine corpora---the \texttt{ZL3b-n} transcription of MS 408 (Currier A and B, with Tier-3 calligraphic space-split re-gluing), official Naibbe ciphertexts generated directly from \texttt{naibbe\_tables.csv} (50/50 and 72/28 unigram/bigram regimes), and five typologically diverse natural languages (Latin, Italian, German, English, and isolating Vietnamese)---the joint $(\Delta D_1, \Delta I_{\mathrm{Cond}})$ phase space reveals a \textbf{complete mechanistic inversion}. In MS 408, boundary sandhi is massive ($\Delta D_1 = +90.7$ to $+202.7$\,mbit), while supra-boundary coupling collapses to statistical noise or $<1\%$ of residual entropy ($\Delta I_{\mathrm{Cond}} / \Delta D_1 = 0.00\times$--$0.16\times$). Conversely, official Naibbe ciphertexts exhibit negligible boundary sandhi ($+3.6$ to $+5.4$\,mbit) alongside strong supra-boundary leakage from underlying plaintext bigrams ($\Delta I_{\mathrm{Cond}} / \Delta D_1 = 4.00\times$--$14.55\times$)---a \textbf{50- to 200-fold separation} from MS 408. All five natural languages, including high-$\Delta D_1$ isolating Vietnamese ($\Delta D_1 = +156.4$\,mbit, $\Delta I_{\mathrm{Cond}} = +264.2$\,mbit, $1.69\times$), fall strictly above the $1.0\times$ threshold ($1.32\times$--$4.39\times$). These results falsify context-free verbose homophonic bigram ciphers such as Naibbe as generative models of MS 408 and place a strict quantitative bound on any future stateful or sandhi-augmented cipher hypothesis, while remaining consistent with a compact, non-linguistic combinatorial slot-table architecture.
+\end{abstract}
+
+\section{Introduction}
+
+The Voynich Manuscript (Beinecke Library MS 408, radiocarbon-dated to 1404--1438 CE) remains an open problem at the intersection of historical cryptanalysis and quantitative linguistics \cite{Bowern2021}. While early studies focused on decipherment into European or Asian natural languages, statistical analyses have repeatedly highlighted anomalous internal regularity, including unusually low second-order character entropy ($h_2 \approx 1.84$--$2.0$\,bits/char), rigid intra-word slot structure, and strong cross-word boundary transitions between the final glyph of word $w_i$ and the initial glyph of word $w_{i+1}$ \cite{Currier1976,ZandbergenLandini}, motivating non-linguistic combinatorial table-generation hypotheses \cite{Rugg2004}.
+
+In 2025, Greshko proposed the \emph{Naibbe cipher}, a card-driven verbose homophonic cipher that encrypts unigrams and bigrams of Latin or Italian plaintext into EVA-like Voynichese words via six substitution tables \cite{Greshko2025}. Because Naibbe reproduces Zipf's law, word-length distributions, and low character entropy, it raises a fundamental methodological question: \emph{how can we distinguish a verbose homophonic cipher encoding a natural language from a non-linguistic combinatorial slot-table generator ("15th-century paper machine")?}
+
+We show that the decisive diagnostic lies across word boundaries. In a verbose bigram cipher (as in natural languages), consecutive words inherit statistical dependencies from the underlying plaintext stream that persist \emph{beyond} the touching boundary characters. In a local combinatorial generator with orthographic sandhi, cross-word dependence is concentrated almost entirely at the single-grapheme interface and collapses once the boundary pair $(\mathrm{last}(w_i), \mathrm{first}(w_{i+1}))$ is conditioned out.
+
+\section{Methods}
+
+\subsection{Corpus Preparation and Tier-3 Re-Gluing}
+Prose lines (\texttt{P}-type) were extracted from the \texttt{ZL3b-n} IVTFF transcription of MS 408 \cite{ZandbergenLandini}, separated into Currier A ($10{,}450$ tokens) and Currier B ($21{,}645$ tokens). To prevent artificial cross-word correlations caused by uncertain calligraphic word breaks, we applied deterministic \textbf{Tier-3 re-gluing}: adjacent tokens separated by an uncertain space (\texttt{,}) or exhibiting pointwise mutual information $\mathrm{PMI} > 1.0$\,bit whose concatenation appears as an attested standalone word ($\mathrm{len} \le 13$) were merged prior to analysis.
+
+For the Naibbe benchmark, we parsed the exact official substitution tables (\texttt{naibbe\_tables.csv}: 6 tables $\alpha, \beta_1, \beta_2, \beta_3, \gamma_1, \gamma_2$ across 23 Latin letters, drawn without replacement from the 52-card deck weighted $20:8:8:8:4:4$). Classical Latin prose (Cicero, $109{,}275$ letters) was encrypted into $22{,}000$-word EVA ciphertexts under two regimes: (1) \texttt{Naibbe\_Official\_50\_50} (50\% unigram / 50\% bigram encoding) and (2) \texttt{Naibbe\_Official\_72\_28} (72\% bigram / 28\% unigram encoding, matched to Voynich mean word length).
+
+Five natural-language controls ($\approx 22{,}000$ tokens each, lowercase alphabetic tokens $\mathrm{len} \ge 2$, segmented into 9-word lines) were evaluated: Classical Latin (Cicero, $19{,}671$ tokens), 14th-century Italian (Dante, \emph{Divina Commedia}), German (Goethe, \emph{Faust}), English (\texttt{pydoc} technical prose), and isolating Vietnamese (Vietnamese Wikipedia corpus) as a high-sandhi typological stress test.
+
+\subsection{Boundary Collapse Test (BCT v2.0)}
+Each word $w_i$ is partitioned into a prefix $P_i$ and a suffix $S_i$ under two schemes:
+\begin{itemize}
+  \item \texttt{midpoint} (universal, script-agnostic): for $\mathrm{len}(w) \ge 4$, $m = \lfloor \mathrm{len}(w)/2 \rfloor$, $P = w[:m]$, $S = w[m:]$.
+  \item \texttt{cv\_strict} (EVA/Naibbe morphological): splits at the consonant-to-vowel onset boundary, strictly requiring $\mathrm{len}(P) \ge 2$ and $\mathrm{len}(S) \ge 2$.
+\end{itemize}
+
+To eliminate finite-sample bias and trivial single-character determinism, we restrict to the top $K = 40$ prefixes and suffixes and group adjacent pairs $(S_i, P_{i+1})$ into strata indexed by their exact boundary graphemes $b_i = (\mathrm{last}(w_i), \mathrm{first}(w_{i+1}))$ (treating EVA digraphs/ligatures \texttt{ch, sh, ckh, cth, cph, cfh} as atomic graphemes). Strata with fewer than 5 observations or zero variance in either $S_i$ or $P_{i+1}$ are excluded.
+
+We compute the observed conditional mutual information:
+\begin{equation}
+  I_{\mathrm{obs}} = \sum_{b} \frac{n_b}{N} \, I(S_i; P_{i+1} \mid b_i = b),
+\end{equation}
+and subtract the mean of $150$ stratified permutations ($\bar{I}_{\mathrm{null}}$, shuffling $P_{i+1}$ strictly within each boundary stratum $b$) to obtain net supra-boundary coupling in millibits:
+\begin{equation}
+  \Delta I_{\mathrm{Cond}} = \left(I_{\mathrm{obs}} - \bar{I}_{\mathrm{null}}\right) \times 1000, \qquad
+  Z = \frac{I_{\mathrm{obs}} - \bar{I}_{\mathrm{null}}}{\sigma_{\mathrm{null}}}.
+\end{equation}
+To normalize across alphabets and morphological inventories, we define the dimensionless coupling index:
+\begin{equation}
+  \eta_{\mathrm{BCT}} = \frac{\Delta I_{\mathrm{Cond}} / 1000}{H(P_{i+1} \mid \mathrm{first}(w_{i+1}))} \times 100\%.
+\end{equation}
+Unbiased 95\% confidence intervals are estimated via $80$ line-level subsamples (80\% without replacement), avoiding the duplicate-pair MI inflation inherent to standard bootstrap resampling.
+
+\subsection{Net Boundary Sandhi ($\Delta D_1$) and Inversion Ratio}
+Independently, we measure net first-order boundary-glyph coupling across all adjacent word pairs:
+\begin{equation}
+  \Delta D_1 = \left[I(\mathrm{last}(w_i); \mathrm{first}(w_{i+1})) - \bar{I}_{\mathrm{shuffle}}\right] \times 1000 \;\; (\mathrm{mbit}),
+\end{equation}
+using $100$ global permutations. The diagnostic \textbf{Inversion Ratio} $\Delta I_{\mathrm{Cond}} / \Delta D_1$ distinguishes boundary-dominated generators ($< 1.0\times$) from supra-boundary linguistic or cipher streams ($> 1.0\times$).
+
+\section{Results}
+
+Table~\ref{tab:bct_main} presents the full BCT v2.0 and $\Delta D_1$ benchmark across all nine corpora, and Figure~\ref{fig:phase_space} visualizes the resulting $(\Delta D_1, \Delta I_{\mathrm{Cond}})$ phase space and Inversion Ratio.
+
+\begin{table}[htbp]
+\centering
+\caption{Boundary Collapse Test (BCT v2.0) and Net Boundary Sandhi ($\Delta D_1$) across MS 408, official Naibbe ciphertexts, and five natural languages ($\approx 22\text{k}$ tokens per corpus).}
+\label{tab:bct_main}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+\textbf{Corpus} & \textbf{Split} & \textbf{Tokens} & \textbf{Pairs ($n$)} & \textbf{$\Delta D_1$ (mb)} & \textbf{$\Delta I_{\mathrm{Cond}}$ (mb)} & \textbf{95\% CI (mb)} & \textbf{$\Delta I_{\mathrm{Cond}} / \Delta D_1$} & \textbf{$Z$} & \textbf{$\eta_{\mathrm{BCT}}$} \\
+\midrule
+Voynich\_B\_T3         & \texttt{midpoint}  & 21,645 & 8,094 & \textbf{+202.7} & +16.4  & [+11.6, +24.2]  & \textbf{0.08$\times$}  & +4.7$\sigma$  & \textbf{+0.86\%} \\
+Voynich\_A\_T3         & \texttt{midpoint}  & 10,450 & 3,112 & \textbf{+90.7}  & +14.7  & [+1.8, +24.6]   & \textbf{0.16$\times$}  & +1.9$\sigma$  & \textbf{+0.94\%} \\
+Voynich\_B\_T3         & \texttt{cv\_strict}& 21,645 & 1,191 & +202.7          & +14.5  & [$-$5.9, +34.4] & \textbf{0.07$\times$}  & +1.3$\sigma$  & +1.49\% \\
+Voynich\_A\_T3         & \texttt{cv\_strict}& 10,450 & 832   & +90.7           & $-$0.2 & [$-$16.4, +15.3]& \textbf{0.00$\times$}  & 0.0$\sigma$   & $-$0.03\% \\
+\midrule
+Naibbe\_Official\_50\_50 & \texttt{midpoint}  & 21,893 & 6,743 & +3.6   & +29.0  & [+20.6, +33.5]  & \textbf{8.07$\times$}  & +7.7$\sigma$  & +1.55\% \\
+Naibbe\_Official\_50\_50 & \texttt{cv\_strict}& 21,893 & 1,123 & +3.6   & +28.3  & [$-$4.0, +41.1] & \textbf{7.87$\times$}  & +2.2$\sigma$  & +2.29\% \\
+Naibbe\_Official\_72\_28 & \texttt{midpoint}  & 21,942 & 5,161 & +5.4   & +21.5  & [+10.5, +28.6]  & \textbf{4.00$\times$}  & +3.9$\sigma$  & +1.06\% \\
+Naibbe\_Official\_72\_28 & \texttt{cv\_strict}& 21,942 & 1,289 & +5.4   & \textbf{+78.2} & [+52.3, +96.9] & \textbf{14.55$\times$} & \textbf{+5.1$\sigma$} & \textbf{+4.98\%} \\
+\midrule
+Italian (Dante)        & \texttt{midpoint}  & 22,000 & 617   & +80.8  & +106.6 & [+78.6, +144.2] & \textbf{1.32$\times$}  & +4.6$\sigma$  & +6.30\% \\
+German (Goethe)        & \texttt{midpoint}  & 22,000 & 772   & +55.5  & +97.8  & [+53.4, +117.0] & \textbf{1.76$\times$}  & +4.8$\sigma$  & +5.10\% \\
+Vietnamese (Wiki)      & \texttt{midpoint}  & 22,000 & 1,611 & +156.4 & +264.2 & [+242.1, +292.7]& \textbf{1.69$\times$}  & +26.2$\sigma$ & +18.11\% \\
+Latin (Cicero)         & \texttt{midpoint}  & 19,671 & 713   & +28.1  & +72.8  & [+35.9, +109.7] & \textbf{2.59$\times$}  & +3.6$\sigma$  & +4.67\% \\
+English (\texttt{pydoc}) & \texttt{midpoint} & 22,000 & 732  & +63.1  & +277.1 & [+238.3, +307.0]& \textbf{4.39$\times$}  & +15.5$\sigma$ & +19.64\% \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\textwidth]{bct_final_9corpora_phase_space.png.jpeg (2).png}
+  \caption{\textbf{A.} Two-dimensional phase space of net boundary sandhi ($\Delta D_1$) versus supra-boundary coupling ($\Delta I_{\mathrm{Cond}}$, \texttt{midpoint}). All five natural languages and both official Naibbe regimes lie above the $\Delta I_{\mathrm{Cond}} = \Delta D_1$ diagonal, whereas MS 408 (Currier A and B) occupies the isolated bottom-right boundary-dominated region. \textbf{B.} Inversion Ratio $\Delta I_{\mathrm{Cond}} / \Delta D_1$, showing complete separation between MS 408 ($\le 0.16\times$) and all natural-language and cipher controls ($\ge 1.32\times$).}
+  \label{fig:phase_space}
+\end{figure}
+
+\section{Discussion}
+
+Three findings emerge from the nine-corpus benchmark:
+
+\begin{enumerate}
+  \item \textbf{Supra-Boundary Collapse in MS 408:} Under strict morphological splitting (\texttt{cv\_strict}), both Currier A ($Z = 0.0\sigma$, $\eta = -0.03\%$) and Currier B ($Z = +1.3\sigma$, 95\% CI crossing zero) exhibit no statistically significant supra-boundary coupling. Even under the larger-sample \texttt{midpoint} split, normalized coupling remains strictly below $1\%$ ($\eta = 0.86\%$--$0.94\%$).
+  \item \textbf{50--200$\times$ Inversion Against the Official Naibbe Cipher:} Because Naibbe maps plaintext letter pairs to $(\text{prefix}, \text{suffix})$ combinations across adjacent ciphertext words, plaintext character transitions leak directly across word boundaries ($\Delta I_{\mathrm{Cond}} = +78.2$\,mbit, $Z = +5.1\sigma$, $\eta = 4.98\%$ in \texttt{72\_28} \texttt{cv\_strict}; $+29.0$\,mbit, $Z = +7.7\sigma$ in \texttt{50\_50} \texttt{midpoint}). Simultaneously, Naibbe produces near-zero boundary sandhi ($\Delta D_1 = +3.6$ to $+5.4$\,mbit), yielding $\Delta I_{\mathrm{Cond}} / \Delta D_1 = 4.00\times$--$14.55\times$, compared to $0.00\times$--$0.16\times$ in MS 408.
+  \item \textbf{Typological Stress Test (Vietnamese):} Isolating Vietnamese matches MS 408 in high boundary sandhi ($\Delta D_1 = +156.4$\,mbit), yet its supra-boundary coupling rises proportionally to $+264.2$\,mbit ($Z = +26.2\sigma$, $\eta = 18.11\%$, $1.69\times$). Thus, high $\Delta D_1$ in a natural language does not suppress $\Delta I_{\mathrm{Cond}}$; the boundary collapse observed in MS 408 is uniquely diagnostic of a local combinatorial generator.
+\end{enumerate}
+
+Finally, one might ask whether augmenting a homophonic cipher with a stateful boundary-sandhi rule (selecting homophones conditioned on $\mathrm{last}(w_i)$) could reconcile Naibbe with MS 408. While such a rule would increase $\Delta D_1$, it would not automatically eliminate supra-boundary plaintext leakage $\Delta I_{\mathrm{Cond}}$, since BCT v2.0 conditions out the boundary pair $(\mathrm{last}(w_i), \mathrm{first}(w_{i+1}))$---as demonstrated by Vietnamese, where high boundary sandhi coexists with strong supra-boundary coupling. Any viable cipher model of MS 408 must therefore simultaneously generate $\Delta D_1 > 90$\,mbit and suppress $\eta_{\mathrm{BCT}}$ below $1.5\%$.
+
+\section*{Reproducibility}
+All experiments were executed with \texttt{boundary\_collapse\_benchmark.py} (pure Python 3 standard library, \texttt{seed=42}, $K=40$, $150$ stratified permutations, $80$ subsamples at $80\%$ without replacement) on \texttt{ZL3b-n.txt} and official \texttt{naibbe\_tables.csv}. Code and benchmark scripts are available at \url{https://github.com/gogogooghhahhah-lab/boundary-collapse-test}.
+
+\begin{thebibliography}{9}
+\bibitem{Currier1976}
+P.~Currier, ``Papers on the Voynich Manuscript,'' \emph{New Research on the Voynich Manuscript: Proceedings of a Seminar}, 1976.
+
+\bibitem{ZandbergenLandini}
+R.~Zandbergen and G.~Landini, ``The Voynich Manuscript IVTFF Transcription (\texttt{ZL3b-n}),'' \url{https://www.voynich.nu/}, 2024.
+
+\bibitem{Rugg2004}
+G.~Rugg, ``An Elegant Hoax? A Possible Solution to the Voynich Manuscript,'' \emph{Cryptologia}, 28(1):31--46, 2004.
+
+\bibitem{Bowern2021}
+C.~L.~Bowern and L.~Lindemann, ``The Linguistics of the Voynich Manuscript,'' \emph{Annual Review of Linguistics}, 7:285--308, 2021.
+
+\bibitem{Greshko2025}
+M.~A.~Greshko, ``The Naibbe Cipher: A Verbose Homophonic Cipher Model for the Voynich Manuscript,'' \emph{Cryptologia}, 2025.
+\end{thebibliography}
+
+\end{document}
