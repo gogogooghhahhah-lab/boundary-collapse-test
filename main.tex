@@ -117,6 +117,20 @@ English (\texttt{pydoc}) & \texttt{midpoint} & 22,000 & 732  & +63.1  & +277.1 &
 }
 \end{table}
 
+\subsection{Constructive Controls and the Sandhi Backfire Effect}
+
+To test whether a stateful homophonic cipher could enter the MS~408 collapse regime by conditioning table selection on the preceding word's final glyph, we augmented the official six-table Naibbe deck (\texttt{naibbe\_tables.csv}; $\alpha, \beta_{1\text{--}3}, \gamma_{1\text{--}2}$, 72/28 bigram regime) with a greedy boundary-sandhi rule ($p_{\text{sandhi}} \in \{0\%, 50\%, 100\%\}$) across both official source languages: Dante's Italian and Pliny's botanical Latin (\texttt{nathist\_book16.txt}, 22,000 tokens each). As a positive control, we implemented a minimal non-linguistic combinatorial slot-table generator (\texttt{Prefix} + \texttt{Suffix}) whose initial glyph depends solely on $\mathrm{last}(w_i)$ ($p_{\text{sandhi}} = 34\%$).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{bct_fig2_sandhi_backfire_dual.png.jpeg.png}
+  \caption{Constructive controls on official Naibbe tables (\texttt{naibbe\_tables.csv}). \textbf{A:} Adding boundary sandhi pushes official Naibbe ciphertexts upward and away from MS~408 (\emph{Sandhi Backfire Effect}), reaching $3.9\times$--$4.8\times$ higher $\Delta I_{\mathrm{Cond}}$ than Voynich~B at matched $\Delta D_1 \approx 201$--$211$~mbit, whereas the minimal \texttt{Slot-Table + Sandhi} positive control lands directly inside the boundary-collapse zone. \textbf{B:} Matched-sandhi significance ($Z$-score and $\eta_{\mathrm{BCT}}$) across \texttt{midpoint} and \texttt{cv\_strict} splits.}
+  \label{fig:sandhi_backfire}
+\end{figure}
+
+The trajectories reveal a counterintuitive \textbf{Sandhi Backfire Effect} (Figure~\ref{fig:sandhi_backfire}). Raising $p_{\text{sandhi}}$ from $0\%$ to $100\%$ successfully lifts $\Delta D_1$ to the exact Voynich~B level ($+201.3$~mbit on Dante; $+210.5$~mbit on Pliny), but rather than suppressing supra-boundary leakage, it \emph{amplifies} it: $\Delta I_{\mathrm{Cond}}$ (\texttt{midpoint}) climbs from $+37.9$ to $+64.3$~mbit ($Z = +12.7\sigma$, $\eta_{\mathrm{BCT}} = +2.17\%$) on Dante and from $+31.5$ to $+79.4$~mbit ($Z = +15.8\sigma$, $\eta_{\mathrm{BCT}} = +2.60\%$) on Pliny---$3.9\times$ to $4.8\times$ above Voynich~B ($+16.4$~mbit, $\eta_{\mathrm{BCT}} = +0.86\%$) at matched $\Delta D_1$. In the structural \texttt{cv\_strict} split, 100\%-sandhi Naibbe retains strong leakage ($\eta_{\mathrm{BCT}} = +6.54\%$, $Z = +5.7\sigma$ on Dante; $+3.90\%$, $Z = +3.8\sigma$ on Pliny). The mechanism is information-theoretic: constraining table choice to satisfy orthographic sandhi reduces homophonic mixing within each $(\mathrm{last}(w_i), \mathrm{first}(w_{i+1}))$ stratum, exposing more of the underlying plaintext bigram correlation. Conversely, the minimal \texttt{Slot-Table + Sandhi} positive control reproduces strong boundary coupling ($\Delta D_1 = +121.0$~mbit) while collapsing completely to statistical noise ($\Delta I_{\mathrm{Cond}} = -0.6$~mbit, $Z = -0.2\sigma$, $\eta_{\mathrm{BCT}} = -0.03\%$ in \texttt{midpoint}; $Z = +1.0\sigma$, $\eta_{\mathrm{BCT}} = +0.79\%$ in \texttt{cv\_strict}), landing directly inside the MS~408 regime.
+
+
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.92\textwidth]{bct_final_9corpora_phase_space.png.jpeg (2).png}
@@ -153,7 +167,4 @@ G.~Rugg, ``An Elegant Hoax? A Possible Solution to the Voynich Manuscript,'' \em
 C.~L.~Bowern and L.~Lindemann, ``The Linguistics of the Voynich Manuscript,'' \emph{Annual Review of Linguistics}, 7:285--308, 2021.
 
 \bibitem{Greshko2025}
-M.~A.~Greshko, ``The Naibbe Cipher: A Verbose Homophonic Cipher Model for the Voynich Manuscript,'' \emph{Cryptologia}, 2025.
-\end{thebibliography}
-
-\end{document}
+M.~A.~Greshko, ``The Naibbe Cipher: A Verbose Homophonic Cipher Model for the Voynich Manuscript,'' \emph{C
