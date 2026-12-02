@@ -3,7 +3,7 @@
 Reproducibility repository for:
 
 > **The Boundary Collapse Test: Distinguishing Combinatorial Slot-Table Generators from Homophonic Substitution Ciphers in the Voynich Manuscript (MS 408)**  
-> Vladyslav Airapetyan (2026)
+> Vladyslav Airapetian (2026)
 
 ## Overview
 
