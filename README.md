@@ -1,3 +1,5 @@
+[![DOI](https://zenodo.org/badge/github/1480276430.svg)](https://doi.org/10.5281/zenodo.24740413)
+
 # Boundary Collapse Test (BCT v2.0)
 
 Reproducibility repository for:
